@@ -1,0 +1,24 @@
+This is a Unicode test file for malware analysis string extraction.
+It contains UTF-16LE encoded content to test the unicode string extractor.
+
+VirtualAlloc
+LoadLibrary
+GetProcAddress
+CreateProcess
+InternetOpen
+connect
+socket
+send
+recv
+ShellExecute
+CryptEncrypt
+RegOpenKey
+
+http://malicious-unicode-test.example.com/payload
+http://192.168.100.5/backdoor
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\UnicodeTest
+SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\Shell
+
+192.168.100.5
+10.0.0.99

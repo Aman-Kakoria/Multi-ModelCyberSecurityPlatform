@@ -1,0 +1,10 @@
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\Updater
+HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\malware_svc
+SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce
+HKEY_LOCAL_MACHINE\SOFTWARE\Classes\CLSID\{BADBADBA-DBAD-BADB-ADBA-DBADBADBADBA}
+CurrentVersion\Explorer\Advanced\Hidden = 1
+HKEY_CURRENT_USER\SOFTWARE\Policies\Microsoft\Windows\System\DisableCMD
+Software\Microsoft\Windows\CurrentVersion\Internet Settings\ProxyEnable
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\taskmgr.exe
+HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\CurrentVersion\Uninstall\FakeApp

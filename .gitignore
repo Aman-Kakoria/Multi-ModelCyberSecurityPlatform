@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+*.pkl
+*.pickle.dat
+*.h5
+*.keras
+venv/
+.env
+.venv/
+env/
+
+# Node
+node_modules/
+dist/
+.DS_Store
+
+# Logs
+.logs/
+
+# ML artifacts (large files)
+nidsclaude/artifacts/
+nidsclaude/UNSW_NB15_training-set.csv
+nidsclaude/UNSW_NB15_testing-set.csv
+nidsclaude/results.csv
+nidsclaude/results_wednesday.csv
+nidsclaude/eicar.exe
+
+# Phishing dataset
+Phishing-Website-Detection-main/DataFiles/
+
+# Email cache
+email-phishing-detection_V3-master/cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.csv

@@ -1,0 +1,16 @@
+Meeting Notes - Q1 Review
+==========================
+Date: 2026-04-13
+Attendees: Alice, Bob, Carol
+
+Agenda:
+1. Budget review for upcoming quarter
+2. Team performance summary
+3. Product roadmap discussion
+
+Summary:
+The team agreed to allocate additional resources to the frontend team.
+Next meeting is scheduled for April 20th at 10:00 AM.
+All action items to be completed by end of week.
+
+No technical changes required. Document is for record-keeping only.

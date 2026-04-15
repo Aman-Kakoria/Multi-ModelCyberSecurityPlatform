@@ -1,0 +1,44 @@
+# Simulated malware dropper stub (educational/test only)
+# This file contains suspicious API names that the string extractor will detect
+# It is NOT executable malicious code — only plain text for analysis testing.
+
+SUSPICIOUS_CALLS = [
+    "VirtualAlloc",
+    "VirtualAllocEx",
+    "CreateProcess",
+    "CreateProcessA",
+    "LoadLibrary",
+    "LoadLibraryA",
+    "GetProcAddress",
+    "RegOpenKey",
+    "RegOpenKeyEx",
+    "InternetOpen",
+    "InternetOpenUrl",
+    "connect",
+    "socket",
+    "recv",
+    "send",
+    "CryptEncrypt",
+    "CryptDecrypt",
+    "ShellExecute",
+    "ShellExecuteEx",
+    "WriteProcessMemory",
+    "VirtualProtect",
+]
+
+EMBEDDED_C2_URLS = [
+    "http://185.220.101.45:4444/stage2",
+    "https://c2.evilexample.net/beacon",
+    "http://10.10.10.99/exfil?data=",
+]
+
+EMBEDDED_IPS = [
+    "185.220.101.45",
+    "91.108.4.1",
+    "198.51.100.22",
+]
+
+REGISTRY_PERSISTENCE = [
+    "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\\svchost32",
+    "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+]

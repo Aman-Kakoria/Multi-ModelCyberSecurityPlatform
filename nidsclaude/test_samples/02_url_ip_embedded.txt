@@ -1,0 +1,20 @@
+# Config file with embedded network references
+# This simulates a file that has URLs and IPs but no malicious APIs
+
+server_list = [
+    "http://192.168.1.100:8080/api/data",
+    "https://update.example-service.com/check",
+    "http://10.0.0.1/admin",
+    "https://cdn.legitsite.org/payload.bin",
+    "http://185.220.101.45/drop",
+]
+
+backup_ips = [
+    "185.220.101.45",
+    "45.33.32.156",
+    "192.168.0.254",
+]
+
+timeout = 30
+retry_count = 3
+log_level = "INFO"

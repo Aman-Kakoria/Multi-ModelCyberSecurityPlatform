@@ -1,0 +1,79 @@
+{
+  "Information": {
+    "Filename": "sample_test.eml",
+    "FilePath": "sample_test.eml",
+    "AnalysisDate": "2026-04-12 16:05:17",
+    "Status": "Analysis completed successfully",
+    "DurationSeconds": 0.01,
+    "AI_Enabled": false,
+    "VT_Enabled": false,
+    "OCR_Enabled": true
+  },
+  "Analysis": {
+    "FileHashes": {
+      "md5": "7f2287255fea125e3454bbda62d89052",
+      "sha1": "a4271a70a447a9bffff79543ded57261b75f3e0a",
+      "sha256": "ce3c2fda69ef33762857a9d3b9f4fc9e5d817a920f09b1464f35574ddbaaa360"
+    },
+    "Headers": {
+      "Subject": "Account update notice",
+      "From": "\"Example Sender\" <sender@example.com>",
+      "To": "recipient@example.org",
+      "Reply-To": "",
+      "Date": "Sat, 12 Apr 2026 16:05:00 +0530",
+      "Message-ID": "<sample-test-001@example.com>",
+      "Authentication": {
+        "spf": {
+          "result": "not_found",
+          "domain": null,
+          "source": null
+        },
+        "dkim": {
+          "result": "not_found",
+          "domain": null,
+          "selector": null,
+          "source": null
+        },
+        "dmarc": {
+          "result": "checking_disabled",
+          "policy": null,
+          "domain_to_check": null,
+          "source": null
+        },
+        "errors": []
+      },
+      "Received_Chain": [],
+      "IP_Analysis": {},
+      "Suspicious_Headers": [
+        "Could not extract a valid domain from the From header: '\"Example Sender\" <sender@example.com>'"
+      ],
+      "From_Domain": null,
+      "Typosquatting_From": null
+    },
+    "Body": {
+      "Text": "Hello,\n\nThis is a sample email used to smoke-test the phishing detector.\nPlease review your account details at https://example.com/account.\n\nRegards,\nExample Sender\n",
+      "HTML": null,
+      "Links": [
+        "https://example.com/account"
+      ],
+      "URL_Analysis": {
+        "https://example.com/account": {
+          "indicator": "https://example.com/account",
+          "indicator_type": "url",
+          "cached": false,
+          "error": "api_key_missing",
+          "message": "VirusTotal API key not configured."
+        }
+      },
+      "Suspicious_Elements": [],
+      "Brand_Info": [],
+      "Typosquatting_Links": {}
+    },
+    "Attachments": {
+      "Data": {},
+      "Hash_Analysis": {},
+      "Suspicious_Indicators": []
+    }
+  },
+  "Error": null
+}
