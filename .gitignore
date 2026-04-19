@@ -21,7 +21,14 @@ dist/
 # Logs
 .logs/
 
-# Large training data (not needed at runtime)
+# Large training/raw data files (exceed GitHub 100MB limit)
+nidsclaude/MachineLearningCVE/
+properemailchecker2/data/X_train.npy
+properemailchecker2/data/X_test.npy
+properemailchecker2/data/X_train_text.npy
+properemailchecker2/data/X_test_text.npy
+properemailchecker2/data/y_train.npy
+properemailchecker2/data/y_test.npy
 propermalware/processed/X_train.npy
 propermalware/processed/X_test.npy
 propermalware/processed/y_train.npy
