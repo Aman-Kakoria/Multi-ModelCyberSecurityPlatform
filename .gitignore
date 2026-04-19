@@ -8,10 +8,6 @@ __pycache__/
 dist/
 build/
 .eggs/
-*.pkl
-*.pickle.dat
-*.h5
-*.keras
 venv/
 .env
 .venv/
@@ -25,22 +21,24 @@ dist/
 # Logs
 .logs/
 
-# ML artifacts (large files)
-nidsclaude/artifacts/
+# Large training data (not needed at runtime)
+propermalware/processed/X_train.npy
+propermalware/processed/X_test.npy
+propermalware/processed/y_train.npy
+propermalware/processed/y_test.npy
 nidsclaude/UNSW_NB15_training-set.csv
 nidsclaude/UNSW_NB15_testing-set.csv
 nidsclaude/results.csv
 nidsclaude/results_wednesday.csv
 nidsclaude/eicar.exe
 
-# Phishing dataset
+# Phishing large dataset
 Phishing-Website-Detection-main/DataFiles/
 
-# Email cache
-email-phishing-detection_V3-master/cache/
+# Old replaced module
+email-phishing-detection_V3-master/
 
 # IDE
 .vscode/
 .idea/
 *.swp
-*.csv

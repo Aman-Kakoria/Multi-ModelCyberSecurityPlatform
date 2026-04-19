@@ -16,14 +16,6 @@ matplotlib.use("Agg")
 from tensorflow import keras
 from collections import deque
 
-from malware_analysis import (
-    compute_hashes,
-    extract_strings,
-    vt_full_report,
-    compute_risk_score,
-    generate_pdf_report,
-)
-
 # ─────────────────────────────────────────────
 # Page config
 # ─────────────────────────────────────────────
@@ -153,7 +145,7 @@ with st.sidebar:
     st.title("NIDS Control Panel")
     st.markdown("---")
 
-    mode = st.radio("Mode", ["🎭 Demo Mode", "📂 Batch Mode", "🔍 Manual Input", "🦠 Malware Analysis"])
+    mode = st.radio("Mode", ["🎭 Demo Mode", "📂 Batch Mode", "🔍 Manual Input"])
     st.markdown("---")
 
     if mode == "🎭 Demo Mode":
@@ -560,118 +552,3 @@ elif mode == "🎭 Demo Mode" and not st.session_state.running:
     if st.session_state["total"] == 0:
         alert_box.info("👈 Press **▶ Start** in the sidebar to begin live detection.")
 
-# ─────────────────────────────────────────────
-# Malware Analysis Mode
-# ─────────────────────────────────────────────
-if mode == "🦠 Malware Analysis":
-    st.markdown("---")
-    st.subheader("🦠 Malware Analysis Framework")
-    st.caption(
-        "Upload any file to calculate hashes, extract strings, "
-        "scan via VirusTotal, and download a detailed PDF report."
-    )
-
-    mal_file = st.file_uploader("Upload a file for analysis", type=None,
-                                help="Supports any file type: exe, dll, pdf, docx, zip, etc.")
-
-    with st.expander("🔑 VirusTotal API Key (optional — free at virustotal.com)"):
-        vt_key = st.text_input("API Key", type="password",
-                               placeholder="Paste your free VirusTotal API key here")
-
-    if mal_file is not None:
-        file_bytes = mal_file.read()
-        filename   = mal_file.name
-
-        if st.button("🔬 Analyse File", use_container_width=False, type="primary"):
-            with st.spinner("Computing hashes…"):
-                hashes = compute_hashes(file_bytes)
-            with st.spinner("Extracting strings…"):
-                strings = extract_strings(file_bytes)
-
-            vt_report = None
-            if vt_key.strip():
-                with st.spinner("Querying VirusTotal…"):
-                    vt_report = vt_full_report(file_bytes, filename, hashes["SHA256"], vt_key.strip())
-            else:
-                st.info("No API key — VirusTotal section skipped.")
-
-            risk = compute_risk_score(hashes, strings, vt_report)
-
-            verdict_colors = {
-                "HIGH RISK":       ("error",   "🔴"),
-                "MEDIUM RISK":     ("warning", "🟠"),
-                "LOW RISK":        ("warning", "🟡"),
-                "CLEAN / UNKNOWN": ("success", "🟢"),
-            }
-            fn_name, icon = verdict_colors.get(risk["verdict"], ("info", "⚪"))
-            getattr(st, fn_name)(f"{icon} **{risk['verdict']}** — Risk Score: {risk['score']}/100")
-            for r in risk.get("reasons", []):
-                st.caption(f"• {r}")
-
-            st.markdown("---")
-            st.markdown("#### 🔐 Cryptographic Hashes")
-            hc1, hc2, hc3 = st.columns(3)
-            hc1.code(f"MD5\n{hashes['MD5']}")
-            hc2.code(f"SHA1\n{hashes['SHA1']}")
-            hc3.code(f"SHA256\n{hashes['SHA256']}")
-            st.caption(f"File size: {hashes['Size']:,} bytes ({hashes['Size']/1024:.1f} KB)")
-
-            st.markdown("---")
-            st.markdown("#### 🌐 VirusTotal Results")
-            if vt_report and "stats" in vt_report:
-                stats      = vt_report["stats"]
-                malicious  = stats.get("malicious", 0)
-                suspicious = stats.get("suspicious", 0)
-                total_av   = sum(stats.values()) or 1
-
-                vc1, vc2, vc3, vc4 = st.columns(4)
-                vc1.metric("Malicious",     malicious)
-                vc2.metric("Suspicious",    suspicious)
-                vc3.metric("Undetected",    stats.get("undetected", 0))
-                vc4.metric("Total Engines", total_av)
-
-                flagged = [
-                    {"Engine": eng, "Detection": info.get("result", "—")}
-                    for eng, info in (vt_report.get("results") or {}).items()
-                    if info.get("category") in ("malicious", "suspicious")
-                ]
-                if flagged:
-                    st.markdown(f"**{len(flagged)} engine(s) flagged this file:**")
-                    st.dataframe(pd.DataFrame(flagged), use_container_width=True, hide_index=True)
-            elif vt_report and "error" in vt_report:
-                st.error(f"VirusTotal error: {vt_report['error']}")
-            else:
-                st.info("VirusTotal scan skipped (no API key).")
-
-            st.markdown("---")
-            st.markdown("#### 🔍 Extracted Strings")
-            sc1, sc2, sc3, sc4, sc5 = st.columns(5)
-            sc1.metric("Total",      len(strings["all"]))
-            sc2.metric("URLs",       len(strings["urls"]))
-            sc3.metric("IPs",        len(strings["ips"]))
-            sc4.metric("Registry",   len(strings["registry"]))
-            sc5.metric("Susp. APIs", len(strings["functions"]))
-
-            tabs = st.tabs(["🌐 URLs", "📡 IPs", "🗝 Registry", "⚙ API Calls", "📄 All Strings"])
-            with tabs[0]:
-                [st.code(u) for u in strings["urls"]] or st.info("No URLs found.")
-            with tabs[1]:
-                [st.code(ip) for ip in strings["ips"]] or st.info("No IPs found.")
-            with tabs[2]:
-                [st.code(r) for r in strings["registry"]] or st.info("No registry paths found.")
-            with tabs[3]:
-                [st.code(fn) for fn in strings["functions"]] or st.info("No suspicious APIs found.")
-            with tabs[4]:
-                st.caption(f"Showing first 200 of {len(strings['all'])} strings")
-                st.text("\n".join(strings["all"][:200]))
-
-            st.markdown("---")
-            st.markdown("#### 📄 Download PDF Report")
-            with st.spinner("Generating PDF…"):
-                pdf_bytes = generate_pdf_report(filename, hashes, strings, vt_report, risk)
-            st.download_button("⬇ Download Full PDF Report", data=pdf_bytes,
-                               file_name=f"malware_report_{filename}.pdf",
-                               mime="application/pdf")
-            st.success("Analysis complete!")
-    else:
-        st.info("👆 Upload a file above to begin analysis.")

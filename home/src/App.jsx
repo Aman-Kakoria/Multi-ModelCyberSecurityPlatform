@@ -15,21 +15,31 @@ const projects = [
     id: 2,
     title: 'Email Phishing Detection',
     description:
-      'Analyze email content and headers to identify phishing attempts. Upload .eml files or paste raw email text for deep analysis.',
+      'Analyze email content and headers to identify phishing attempts. Paste raw email text for deep analysis with ML-powered detection.',
     url: 'http://localhost:5174',
     icon: '📧',
     color: '#e67e22',
-    tags: ['Email Analysis', 'NLP', 'Header Parsing'],
+    tags: ['Email Analysis', 'NLP', 'Flask API'],
   },
   {
     id: 3,
     title: 'Network Intrusion Detection',
     description:
-      'Detect network intrusions and malware using deep learning on network traffic features. Upload files for malware analysis.',
+      'Detect network intrusions using deep learning on network traffic features. Supports demo, batch, and manual input modes.',
     url: 'http://localhost:5175',
     icon: '🛡️',
     color: '#2980b9',
-    tags: ['NIDS', 'Malware Analysis', 'Deep Learning'],
+    tags: ['NIDS', 'Deep Learning', 'UNSW-NB15'],
+  },
+  {
+    id: 4,
+    title: 'Malware Detection',
+    description:
+      'Analyze PE files to detect malware using machine learning on static features. Upload executables for instant threat classification.',
+    url: 'http://localhost:5176',
+    icon: '🦠',
+    color: '#8e44ad',
+    tags: ['PE Analysis', 'Static Analysis', 'ML Model'],
   },
 ]
 
@@ -73,7 +83,7 @@ export default function App() {
         </p>
         <div className="hero-stats">
           <div className="stat">
-            <span className="stat-num">3</span>
+            <span className="stat-num">4</span>
             <span className="stat-label">Detection Modules</span>
           </div>
           <div className="stat-divider" />
@@ -103,8 +113,9 @@ export default function App() {
         <div className="port-info">
           <span>Home :3000</span>
           <span>Phishing Web :5173 / API :8080</span>
-          <span>Email Phishing :5174 / API :8000</span>
+          <span>Email Phishing :5174 / API :5000</span>
           <span>NIDS :5175 / API :8001</span>
+          <span>Malware :5176 / API :8000</span>
         </div>
       </footer>
     </div>

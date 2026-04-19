@@ -36,25 +36,6 @@ export interface BatchResult {
   csv: string;
 }
 
-export interface MalwareResult {
-  filename: string;
-  hashes: { MD5: string; SHA1: string; SHA256: string; Size: number };
-  strings: {
-    total: number;
-    urls: string[];
-    ips: string[];
-    registry: string[];
-    functions: string[];
-    sample: string[];
-  };
-  vt_report: {
-    stats?: Record<string, number>;
-    results?: Record<string, { category: string; result: string }>;
-    source?: string;
-    error?: string;
-  } | null;
-  risk: { score: number; verdict: string; color: string; reasons: string[] };
-}
 
 export async function getOptions(): Promise<Options> {
   const r = await api.get("/api/options");
@@ -83,14 +64,3 @@ export async function batchPredict(file: File): Promise<BatchResult> {
   return r.data;
 }
 
-export async function malwareAnalyze(file: File, vtKey: string): Promise<MalwareResult> {
-  const form = new FormData();
-  form.append("file", file);
-  form.append("vt_key", vtKey);
-  const r = await api.post("/api/malware/analyze", form);
-  return r.data;
-}
-
-export function malwarePdfUrl(): string {
-  return `${BASE}/api/malware/pdf`;
-}

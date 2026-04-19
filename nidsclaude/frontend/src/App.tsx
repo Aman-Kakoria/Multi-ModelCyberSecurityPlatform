@@ -4,12 +4,12 @@ import {
   PieChart, Pie, Cell, LineChart, Line,
 } from "recharts";
 import {
-  Shield, Play, Square, Upload, Search, Bug,
+  Shield, Play, Square, Upload, Search,
   RefreshCw, AlertTriangle, CheckCircle, Info,
 } from "lucide-react";
 import {
-  getOptions, demoFlow, predictManual, batchPredict, malwareAnalyze,
-  type Options, type PredictResult, type DemoResult, type MalwareResult,
+  getOptions, demoFlow, predictManual, batchPredict,
+  type Options, type PredictResult, type DemoResult,
 } from "./api";
 
 // ─── constants ───────────────────────────────────────────────────────────────
@@ -23,7 +23,7 @@ const ICONS: Record<string, string> = {
   Normal: "✅", Generic: "🔴", Exploits: "🟠", Reconnaissance: "🟡",
 };
 
-type Mode = "demo" | "batch" | "manual" | "malware";
+type Mode = "demo" | "batch" | "manual";
 interface FeedRow { id: number; cls: string; conf: string; status: string; }
 
 function classBadge(cls: string) {
@@ -313,157 +313,6 @@ function BatchMode() {
   );
 }
 
-// ═══════════════ MALWARE ANALYSIS ════════════════════════════════════════════
-function MalwareMode() {
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<MalwareResult | null>(null);
-  const [error, setError] = useState("");
-  const [tab, setTab] = useState(0);
-  const [pdfLoading, setPdfLoading] = useState(false);
-  const fileRef = useRef<File | null>(null);
-
-  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0]; if (!f) return;
-    fileRef.current = f;
-    setLoading(true); setError(""); setResult(null);
-    try { setResult(await malwareAnalyze(f, "")); }
-    catch (err: unknown) { setError(String((err as {response?:{data?:{detail?:string}}})?.response?.data?.detail ?? "Analysis failed")); }
-    finally { setLoading(false); }
-  }
-
-  async function downloadPdf() {
-    if (!fileRef.current) return;
-    setPdfLoading(true);
-    try {
-      const form = new FormData();
-      form.append("file", fileRef.current);
-      const r = await fetch("http://localhost:8001/api/malware/pdf", { method: "POST", body: form });
-      const blob = await r.blob();
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `malware_report_${fileRef.current.name}.pdf`;
-      a.click();
-    } finally { setPdfLoading(false); }
-  }
-
-  const riskColors: Record<string, string> = {
-    "HIGH RISK":"#ef4444","MEDIUM RISK":"#f97316","LOW RISK":"#eab308","CLEAN / UNKNOWN":"#22c55e",
-  };
-  const tabItems = result ? [
-    result.strings.urls,
-    result.strings.ips,
-    result.strings.registry,
-    result.strings.functions,
-    result.strings.sample,
-  ] : [];
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div className="card">
-        <div style={{ fontWeight: 600, marginBottom: 8 }}>🦠 Malware Analysis Framework</div>
-        <div style={{ color: "var(--muted)", fontSize: 12, marginBottom: 12 }}>
-          Upload any file to compute hashes, extract strings, scan via VirusTotal, and generate a PDF report.
-        </div>
-        <label className="btn btn-primary" style={{ display: "inline-flex" }}>
-          <Bug size={14} /> {loading ? <><span className="spinner" /> Analyzing…</> : "Upload & Analyze File"}
-          <input type="file" style={{ display: "none" }} onChange={handleFile} />
-        </label>
-        {error && <div style={{ color: "var(--red)", marginTop: 8 }}>{error}</div>}
-      </div>
-
-      {result && (
-        <>
-          <div className="risk-banner" style={{
-            background: (riskColors[result.risk.verdict] ?? "#64748b") + "22",
-            border: `2px solid ${riskColors[result.risk.verdict] ?? "#64748b"}`,
-            color: riskColors[result.risk.verdict] ?? "#64748b",
-          }}>
-            {result.risk.verdict} — Score: {result.risk.score}/100
-          </div>
-          {result.risk.reasons.length > 0 && (
-            <div className="card">{result.risk.reasons.map((r,i) => <div key={i} style={{color:"var(--muted)",fontSize:13}}>• {r}</div>)}</div>
-          )}
-
-          <div className="card">
-            <div style={{ fontWeight: 600, marginBottom: 10 }}>🔐 Cryptographic Hashes</div>
-            <div className="grid-3">
-              {(["MD5","SHA1","SHA256"] as const).map(k => (
-                <div key={k}>
-                  <div className="label">{k}</div>
-                  <div className="mono" style={{wordBreak:"break-all",background:"var(--bg)",padding:"6px 10px",borderRadius:6,fontSize:11}}>
-                    {(result.hashes as Record<string,string|number>)[k]}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div style={{color:"var(--muted)",fontSize:12,marginTop:8}}>
-              Size: {result.hashes.Size.toLocaleString()} bytes ({(result.hashes.Size/1024).toFixed(1)} KB)
-            </div>
-          </div>
-
-          {result.vt_report && (
-            <div className="card">
-              <div style={{ fontWeight: 600, marginBottom: 10 }}>🌐 VirusTotal Results</div>
-              {result.vt_report.stats ? (
-                <>
-                  <div style={{ display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:12,marginBottom:12 }}>
-                    {Object.entries(result.vt_report.stats).slice(0,4).map(([k,v]) => (
-                      <div key={k} className="kpi-card"><div className="kpi-value" style={{fontSize:20}}>{v}</div><div className="kpi-label">{k}</div></div>
-                    ))}
-                  </div>
-                  {result.vt_report.results && (
-                    <div style={{overflowX:"auto"}}>
-                      <table className="feed-table">
-                        <thead><tr><th>Engine</th><th>Detection</th></tr></thead>
-                        <tbody>
-                          {Object.entries(result.vt_report.results)
-                            .filter(([,info]) => ["malicious","suspicious"].includes(info.category))
-                            .slice(0,20)
-                            .map(([eng,info]) => <tr key={eng}><td>{eng}</td><td style={{color:"var(--red)"}}>{info.result}</td></tr>)}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </>
-              ) : result.vt_report.error ? (
-                <div style={{color:"var(--red)"}}>Error: {result.vt_report.error}</div>
-              ) : null}
-            </div>
-          )}
-
-          <div className="card">
-            <div style={{ fontWeight: 600, marginBottom: 10 }}>🔍 Extracted Strings</div>
-            <div style={{ display:"flex",gap:20,marginBottom:12 }}>
-              {[["Total",result.strings.total],["URLs",result.strings.urls.length],
-                ["IPs",result.strings.ips.length],["Registry",result.strings.registry.length],
-                ["Susp. APIs",result.strings.functions.length]].map(([k,v]) => (
-                <div key={String(k)}><div className="kpi-value" style={{fontSize:20}}>{v}</div><div className="kpi-label">{k}</div></div>
-              ))}
-            </div>
-            <div className="tab-bar">
-              {["🌐 URLs","📡 IPs","🗝 Registry","⚙ API Calls","📄 All Strings"].map((t,i) => (
-                <button key={i} className={`tab-btn ${tab===i?"active":""}`} onClick={() => setTab(i)}>{t}</button>
-              ))}
-            </div>
-            <div style={{ maxHeight: 300, overflowY: "auto" }}>
-              {tabItems[tab]?.map((s,i) => (
-                <div key={i} className="mono" style={{padding:"3px 0",borderBottom:"1px solid #33415533",fontSize:12}}>{s}</div>
-              ))}
-              {(tabItems[tab]?.length ?? 0) === 0 && <div style={{color:"var(--muted)",padding:8}}>None found.</div>}
-            </div>
-          </div>
-
-          <div>
-            <button className="btn btn-primary" onClick={downloadPdf} disabled={pdfLoading}>
-              {pdfLoading ? <span className="spinner" /> : "⬇"} Download PDF Report
-            </button>
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
-
 // ═══════════════ ROOT APP ═════════════════════════════════════════════════════
 export default function App() {
   const [opts, setOpts] = useState<Options | null>(null);
@@ -521,10 +370,9 @@ export default function App() {
   const attackRate = total > 0 ? ((attacks / total) * 100).toFixed(1) + "%" : "0%";
 
   const nav = [
-    { id: "demo" as Mode,    label: "Demo Mode",       icon: <Play size={15} /> },
-    { id: "batch" as Mode,   label: "Batch Mode",       icon: <Upload size={15} /> },
-    { id: "manual" as Mode,  label: "Manual Input",     icon: <Search size={15} /> },
-    { id: "malware" as Mode, label: "Malware Analysis", icon: <Bug size={15} /> },
+    { id: "demo" as Mode,   label: "Demo Mode",   icon: <Play size={15} /> },
+    { id: "batch" as Mode,  label: "Batch Mode",  icon: <Upload size={15} /> },
+    { id: "manual" as Mode, label: "Manual Input", icon: <Search size={15} /> },
   ];
 
   return (
@@ -647,10 +495,9 @@ export default function App() {
           ) : <div style={{color:"var(--muted)",padding:"8px 0"}}>No flows processed yet.</div>}
         </div>
 
-        {mode === "demo"    && <DemoMode opts={opts} onFlow={handleFlow} />}
-        {mode === "manual"  && <ManualMode opts={opts} />}
-        {mode === "batch"   && <BatchMode />}
-        {mode === "malware" && <MalwareMode />}
+        {mode === "demo"   && <DemoMode opts={opts} onFlow={handleFlow} />}
+        {mode === "manual" && <ManualMode opts={opts} />}
+        {mode === "batch"  && <BatchMode />}
       </main>
     </div>
   );

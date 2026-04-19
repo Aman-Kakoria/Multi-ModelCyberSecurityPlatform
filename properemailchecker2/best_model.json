@@ -1,0 +1,7 @@
+{
+  "best_model": "SVM",
+  "best_model_path": "models/SVM.pkl",
+  "tfidf_path": "models/tfidf.pkl",
+  "f1": 0.9872,
+  "roc_auc": 0.9981
+}

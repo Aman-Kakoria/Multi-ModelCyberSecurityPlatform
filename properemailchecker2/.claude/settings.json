@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip3 install *)",
+      "Bash(python3 -c \"import bs4; print\\('bs4 OK'\\)\")",
+      "Bash(python3 preprocess.py)",
+      "Bash(python3 train.py)",
+      "Bash(python3 -c \"import xgboost; print\\('xgboost OK'\\)\")",
+      "Bash(brew install *)",
+      "Bash(python3 evaluate.py)"
+    ]
+  }
+}

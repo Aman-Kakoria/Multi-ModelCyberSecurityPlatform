@@ -5,8 +5,9 @@
 # Ports used:
 #   Home frontend              : 3000
 #   Phishing Website frontend  : 5173  |  backend: 8080
-#   Email Phishing frontend    : 5174  |  backend: 8000
-#   NIDS / Malware frontend    : 5175  |  backend: 8001
+#   Email Phishing frontend    : 5174  |  backend: 5000
+#   NIDS frontend              : 5175  |  backend: 8001
+#   Malware frontend           : 5176  |  backend: 8000
 # =============================================================
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -54,22 +55,31 @@ start_service "phishing-web-frontend" \
   "$ROOT/Phishing-Website-Detection-main/phishing-frontend" \
   "npm run dev"
 
-# ── Email Phishing Detection ──────────────────────────────────
+# ── Email Phishing Detection (properemailchecker2) ────────────
 start_service "email-phishing-backend" \
-  "$ROOT/email-phishing-detection_V3-master" \
+  "$ROOT/properemailchecker2" \
   "python api.py"
 
 start_service "email-phishing-frontend" \
-  "$ROOT/email-phishing-detection_V3-master/frontend" \
+  "$ROOT/properemailchecker2/frontend" \
   "npm run dev"
 
-# ── NIDS / Malware Analysis ───────────────────────────────────
+# ── NIDS ──────────────────────────────────────────────────────
 start_service "nids-backend" \
   "$ROOT/nidsclaude" \
   "uvicorn api:app --reload --port 8001"
 
 start_service "nids-frontend" \
   "$ROOT/nidsclaude/frontend" \
+  "npm run dev"
+
+# ── Malware Detection (propermalware) ─────────────────────────
+start_service "malware-backend" \
+  "$ROOT/propermalware" \
+  "uvicorn backend:app --reload --port 8000"
+
+start_service "malware-frontend" \
+  "$ROOT/propermalware/frontend" \
   "npm run dev"
 
 # ── Wait & Print ──────────────────────────────────────────────
@@ -81,8 +91,9 @@ echo ""
 echo -e "${YELLOW}Service URLs:${NC}"
 echo -e "  🏠  Home Page              →  http://localhost:3000"
 echo -e "  🌐  Phishing Website       →  http://localhost:5173  (API: :8080)"
-echo -e "  📧  Email Phishing         →  http://localhost:5174  (API: :8000)"
-echo -e "  🛡️   NIDS / Malware         →  http://localhost:5175  (API: :8001)"
+echo -e "  📧  Email Phishing         →  http://localhost:5174  (API: :5000)"
+echo -e "  🛡️   NIDS                   →  http://localhost:5175  (API: :8001)"
+echo -e "  🦠  Malware Detection       →  http://localhost:5176  (API: :8000)"
 echo ""
 echo -e "  Logs: $LOG_DIR/"
 echo -e "  Stop: ${CYAN}./stop-all.sh${NC}"

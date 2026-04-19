@@ -8,26 +8,13 @@ from __future__ import annotations
 import io
 import random
 
-# ── Paste your VirusTotal API key here (free at virustotal.com) ──────────────
-VT_API_KEY = "5de8da179c240cd87884a352449a49bdf3f772738d3903afd21d2cc4636e392a"
-# ─────────────────────────────────────────────────────────────────────────────
 import numpy as np
 import pandas as pd
 import joblib
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
 from pydantic import BaseModel
-from typing import Optional
 from tensorflow import keras
-
-from malware_analysis import (
-    compute_hashes,
-    extract_strings,
-    vt_full_report,
-    compute_risk_score,
-    generate_pdf_report,
-)
 
 # ─────────────────────────────────────────────
 # App setup
@@ -241,62 +228,3 @@ async def batch_predict(file: UploadFile = File(...)):
         "csv":      csv_out,
     }
 
-
-@app.post("/api/malware/analyze")
-async def malware_analyze(
-    file: UploadFile = File(...),
-    vt_key: Optional[str] = Form(default=""),
-):
-    """Hash, string-extract, VirusTotal scan, risk score a file."""
-    file_bytes = await file.read()
-    filename   = file.filename or "unknown"
-
-    hashes  = compute_hashes(file_bytes)
-    strings = extract_strings(file_bytes)
-
-    resolved_key = (vt_key or "").strip() or VT_API_KEY.strip()
-    vt_report = None
-    if resolved_key:
-        vt_report = vt_full_report(file_bytes, filename, hashes["SHA256"], resolved_key)
-
-    risk = compute_risk_score(hashes, strings, vt_report)
-
-    return {
-        "filename":  filename,
-        "hashes":    hashes,
-        "strings": {
-            "total":     len(strings["all"]),
-            "urls":      strings["urls"],
-            "ips":       strings["ips"],
-            "registry":  strings["registry"],
-            "functions": strings["functions"],
-            "sample":    strings["all"][:200],
-        },
-        "vt_report": vt_report,
-        "risk":      risk,
-    }
-
-
-@app.post("/api/malware/pdf")
-async def malware_pdf(
-    file: UploadFile = File(...),
-    vt_key: Optional[str] = Form(default=""),
-):
-    """Return a PDF malware analysis report."""
-    file_bytes = await file.read()
-    filename   = file.filename or "unknown"
-
-    hashes    = compute_hashes(file_bytes)
-    strings   = extract_strings(file_bytes)
-    resolved_key = (vt_key or "").strip() or VT_API_KEY.strip()
-    vt_report = None
-    if resolved_key:
-        vt_report = vt_full_report(file_bytes, filename, hashes["SHA256"], resolved_key)
-    risk      = compute_risk_score(hashes, strings, vt_report)
-    pdf_bytes = generate_pdf_report(filename, hashes, strings, vt_report, risk)
-
-    return Response(
-        content=pdf_bytes,
-        media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="malware_report_{filename}.pdf"'},
-    )

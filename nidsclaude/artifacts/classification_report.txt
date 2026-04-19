@@ -1,0 +1,12 @@
+Test accuracy: 93.40%
+
+                precision    recall  f1-score   support
+
+      Exploits       0.77      0.93      0.84     11132
+       Generic       1.00      0.96      0.98     18871
+        Normal       0.99      0.93      0.96     37000
+Reconnaissance       0.73      0.86      0.79      3496
+
+      accuracy                           0.93     70499
+     macro avg       0.87      0.92      0.89     70499
+  weighted avg       0.94      0.93      0.94     70499
